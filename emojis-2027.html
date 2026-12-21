@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emojis del 2027</title>
+<style>
+  :root { --bg:#0f1b2d; --card:#16263d; --acc:#ffb703; --txt:#f1f5f9; --mut:#94a3b8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--txt); }
+  header { padding:14px 18px 6px; }
+  h1 { margin:0; font-size:20px; }
+  header p { margin:4px 0 0; color:var(--mut); font-size:13px; }
+  .tray { position:sticky; top:0; z-index:5; background:var(--bg); padding:10px 18px; border-bottom:1px solid #243b5a; }
+  .tray-row { display:flex; gap:8px; }
+  #out { flex:1; font-size:26px; padding:8px 12px; border-radius:10px; border:2px solid #2c4a73; background:var(--card); color:var(--txt); min-width:0; }
+  button { cursor:pointer; border:0; border-radius:10px; padding:0 14px; font-size:14px; font-weight:600; }
+  #copy { background:var(--acc); color:#1a1a1a; min-width:96px; }
+  #back, #clear { background:#2c4a73; color:var(--txt); }
+  #msg { font-size:12px; color:var(--mut); margin-top:6px; min-height:16px; }
+  .tools { padding:10px 18px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  #q { flex:1; min-width:180px; padding:9px 12px; border-radius:10px; border:1px solid #2c4a73; background:var(--card); color:var(--txt); font-size:14px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; padding:10px 18px; }
+  .tab { background:var(--card); color:var(--txt); padding:6px 12px; font-size:13px; border:1px solid #2c4a73; }
+  .tab.on { background:var(--acc); color:#1a1a1a; border-color:var(--acc); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(52px,1fr)); gap:6px; padding:0 18px 24px; }
+  .e { font-size:28px; background:var(--card); border-radius:10px; padding:8px 0; border:1px solid transparent; }
+  .e:hover { border-color:var(--acc); background:#1d3350; }
+  .e:active { transform:scale(.92); }
+  .none { padding:18px; color:var(--mut); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Emojis del 2027</h1>
+  <p>Haz clic en los emojis (3 a 5), pulsa <b>Copiar</b> y pega en el chat de Meet con Ctrl+V (Cmd+V en Mac).</p>
+</header>
+
+<div class="tray">
+  <div class="tray-row">
+    <input id="out" placeholder="Tu respuesta aparece aquí…" autocomplete="off">
+    <button id="back" title="Borrar el último">⌫</button>
+    <button id="clear" title="Borrar todo">Borrar todo</button>
+    <button id="copy">Copiar</button>
+  </div>
+  <div id="msg"></div>
+</div>
+
+<div class="tools">
+  <input id="q" type="search" placeholder="Buscar: viajar, dinero, familia, estudiar…">
+</div>
+<div class="tabs" id="tabs"></div>
+<div class="grid" id="grid"></div>
+
+
+<script>
+// Formato: "emoji palabras clave en español"
+var DATA = {
+  "Metas y logros": "🎯 meta objetivo punteria|🏆 logro trofeo ganar|🥇 primero oro ganar|🌟 estrella brillar logro|⭐ estrella|🚀 crecer cohete avanzar proyecto|📈 crecer subir progreso mejorar|🏁 meta final llegar|🧗 retos escalar superar|🔑 llave clave solucion|💡 idea innovar|🪜 paso escalera|🧭 rumbo brujula camino|🗺️ mapa plan camino|📅 calendario fecha plan|⏳ tiempo paciencia espera|🔥 pasion fuego motivacion|💯 cien perfecto|✅ cumplido listo hecho|🎖️ medalla reconocimiento|👑 corona exito|🌱 empezar crecer semilla nuevo|🦋 cambio transformar|🌈 esperanza arcoiris|✨ magia brillo ilusion",
+  "Trabajo y estudio": "💻 computador trabajo programar|🖥️ pantalla oficina|⌨️ teclado|🧑‍💻 programador desarrollador|📚 libros estudiar aprender|📖 leer libro|🎓 graduarse grado estudio|✏️ lapiz escribir|📝 notas apuntes|🧠 cerebro aprender mente|💼 maletin trabajo empleo|🏢 empresa oficina edificio|🤝 equipo acuerdo juntos|👥 equipo grupo|📊 grafica datos|📞 llamada telefono|📧 correo email|🗣️ hablar idioma ingles|🌐 internet idiomas mundo|⚙️ ajustes configurar|🛠️ herramientas arreglar|🔬 ciencia investigar|🧩 piezas solucionar|☕ cafe trabajo|⏰ alarma hora|🏅 certificacion|📜 diploma titulo",
+  "Viajes y lugares": "✈️ viajar avion vuelo|🚗 carro auto|🏍️ moto|🚌 bus|🚢 barco crucero|🚆 tren|🗺️ mapa viaje|🧳 maleta viaje|🏖️ playa vacaciones|🏝️ isla|🏔️ montana|🌋 volcan|🏕️ camping acampar|🌆 ciudad|🗼 torre paris|🗽 estatua nueva york|🏰 castillo|🎡 parque diversiones|🌅 amanecer|🌄 atardecer montana|🌍 mundo planeta|📸 foto recuerdo|🏠 casa hogar|🏡 casa jardin|🔑 llaves casa propia|🛏️ cama descanso|🌴 palmera tropical|⛰️ monte|🧭 aventura",
+  "Salud y deporte": "💪 fuerza ejercicio gimnasio|🏃 correr|🚴 bicicleta ciclismo|🏊 nadar natacion|🧘 yoga calma tranquilidad|⚽ futbol|🏀 baloncesto|🎾 tenis|🏋️ pesas gimnasio|🥗 ensalada comer sano|🍎 manzana fruta salud|💧 agua hidratar|😴 dormir descanso|❤️‍🩹 sanar cuidar|🫀 corazon salud|🦷 dientes|🧠 mente sana salud mental|🌿 natural calma|🛌 descansar|🚶 caminar|🥤 jugo|🍵 te infusion|☀️ sol energia|🌙 noche luna descanso",
+  "Familia y personas": "❤️ amor familia|👨‍👩‍👧 familia hijos|👨‍👩‍👧‍👦 familia|👪 familia|👶 bebe|🧒 nino|👵 abuela|👴 abuelo|👫 pareja|💑 pareja amor|💍 anillo matrimonio|🤗 abrazo|🫶 carino corazon manos|🤝 amistad apoyo|👯 amigos|🐶 perro mascota|🐱 gato mascota|🏠 hogar casa|🍼 biberon|🎂 cumpleanos pastel|🙏 gracias agradecer rezar|👏 aplauso|💬 conversar hablar|🧑‍🤝‍🧑 amigos|🫂 abrazar apoyar",
+  "Emociones": "😀 feliz alegre|😄 contento|😂 risa|🤣 carcajada|😊 sonrisa|🥰 amor ternura|😍 encantado|😎 genial seguro|🤩 emocionado asombro|🥳 fiesta celebrar|😌 tranquilo paz|😇 angelito bueno|🤔 pensar duda|😅 nervios sudor miedo|😬 tension nervios|😰 ansiedad|😨 miedo|😱 susto|😢 triste llorar|😭 llanto|😤 rabia determinacion|😴 sueno cansancio|🥹 emocion conmovido|🥲 nostalgia|🙃 relajado|😮‍💨 alivio|💪 fuerza valentia|🫠 derretido|🤯 sorpresa mente|🤗 abrazo|🤞 suerte esperanza",
+  "Celebración": "🎉 celebrar fiesta|🎊 confeti|🥳 cumple fiesta|🎈 globos|🎁 regalo|🎄 navidad arbol|🎅 papa noel|🤶 navidad|⛄ nieve muneco|❄️ nieve frio|🌟 estrella navidad|🔔 campana|🕯️ vela|🍾 brindis|🥂 brindar copas|🍷 vino|🍻 cerveza|🎆 fuegos artificiales|🎇 chispas|🧨 petardo|🪩 bola disco|🎶 musica|🎵 cancion|💃 bailar|🕺 bailar|🎂 pastel|🍰 torta|🎤 cantar|🎸 guitarra|🥁 tambor|🕛 medianoche ano nuevo",
+  "Dinero": "💰 dinero ahorro|💵 billetes|💸 gastar dinero|🪙 moneda|💳 tarjeta|🏦 banco|📈 inversion subir|📉 bajar|🧾 factura recibo|🛒 compras|🏷️ precio|🤑 rico|💎 diamante valor|🐖 ahorro alcancia|📊 presupuesto|🧮 calcular contabilidad|💲 dolar",
+  "Naturaleza y animales": "🌞 sol|🌙 luna|⭐ estrella|☁️ nube|🌧️ lluvia|⛈️ tormenta|🌈 arcoiris|🌊 ola mar|🔥 fuego|🌳 arbol|🌴 palma|🌵 cactus|🌷 flor|🌹 rosa|🌻 girasol|🍀 trebol suerte|🍃 hojas|🌎 tierra|🐶 perro|🐱 gato|🐢 tortuga paciencia|🦁 leon valentia|🐯 tigre|🐼 panda|🦄 unicornio|🐝 abeja trabajo|🦅 aguila volar|🦋 mariposa|🐬 delfin|🐙 pulpo|🐧 pinguino|🐴 caballo",
+  "Comida y bebida": "🍕 pizza|🍔 hamburguesa|🌭 perro caliente|🌮 taco|🍟 papas|🍗 pollo|🥩 carne|🍣 sushi|🍝 pasta|🥗 ensalada|🍎 manzana|🍌 banano|🍉 sandia|🍇 uvas|🍓 fresa|🥑 aguacate|🍫 chocolate|🍩 dona|🍪 galleta|🍰 torta|🍦 helado|☕ cafe|🍵 te|🥤 gaseosa|🧃 jugo|🍺 cerveza|🍷 vino|🥂 brindis|🍽️ cena comer|🥘 sancocho comida|🥟 empanada|🧀 queso",
+  "Juegos y ocio": "🎮 videojuegos jugar|🕹️ consola|🎲 dados suerte|♟️ ajedrez|🧩 rompecabezas|🎬 pelicula cine|🍿 palomitas cine|📺 television|🎧 musica audifonos|🎵 musica|🎸 guitarra|🎨 arte pintar|📷 fotos|📱 celular|🛹 patineta|🎯 dardos punteria|🎪 circo|🎭 teatro|🎣 pescar|⛺ acampar|🧶 tejer|🛋️ descansar sofa|📖 leer|💤 dormir",
+  "Símbolos": "❤️ rojo amor|🧡 naranja|💛 amarillo|💚 verde|💙 azul|💜 morado|🖤 negro|🤍 blanco|💯 cien|✅ listo|❌ no|⚠️ ojo cuidado|❓ pregunta|❗ importante|➕ mas sumar|➖ menos|➡️ siguiente|⬆️ subir|🔄 cambiar repetir|♾️ infinito siempre|🔝 arriba|🆕 nuevo|🆗 ok|💥 explosion|💫 mareo estrella|💭 pensamiento|💬 mensaje|👍 bien aprobado|👎 mal|👀 ojos mirar|🙌 celebrar manos|🤞 suerte|✌️ paz|👌 perfecto|🫡 saludo respeto|🙏 gracias|🤷 no se"
+};
+
+var ALL = [], cats = Object.keys(DATA), current = "Todos";
+cats.forEach(function (c) {
+  DATA[c].split("|").forEach(function (item) {
+    var sp = item.indexOf(" ");
+    ALL.push({ e: item.slice(0, sp), k: item.slice(sp + 1), c: c });
+  });
+});
+
+var out = document.getElementById("out");
+var msg = document.getElementById("msg");
+var grid = document.getElementById("grid");
+var tabsEl = document.getElementById("tabs");
+var q = document.getElementById("q");
+
+function norm(s) { return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+
+function say(t) { msg.textContent = t; clearTimeout(say.t); say.t = setTimeout(function () { msg.textContent = ""; }, 2500); }
+
+function render() {
+  var term = norm(q.value.trim());
+  var seen = {}, list = [];
+  ALL.forEach(function (x) {
+    if (!term && current !== "Todos" && x.c !== current) return;
+    if (term && norm(x.k).indexOf(term) === -1) return;
+    if (seen[x.e]) return;
+    seen[x.e] = 1; list.push(x);
+  });
+  grid.innerHTML = "";
+  if (!list.length) { grid.innerHTML = '<div class="none">No encontré nada. Prueba otra palabra o usa una categoría.</div>'; return; }
+  list.forEach(function (x) {
+    var b = document.createElement("button");
+    b.className = "e"; b.textContent = x.e; b.title = x.k.split(" ")[0];
+    b.onclick = function () { out.value += x.e; };
+    grid.appendChild(b);
+  });
+}
+
+function buildTabs() {
+  ["Todos"].concat(cats).forEach(function (c) {
+    var b = document.createElement("button");
+    b.className = "tab" + (c === current ? " on" : ""); b.textContent = c;
+    b.onclick = function () {
+      current = c; q.value = "";
+      Array.prototype.forEach.call(tabsEl.children, function (t) { t.classList.toggle("on", t.textContent === c); });
+      render();
+    };
+    tabsEl.appendChild(b);
+  });
+}
+
+document.getElementById("clear").onclick = function () { out.value = ""; };
+document.getElementById("back").onclick = function () {
+  var arr = Array.from(out.value); arr.pop(); out.value = arr.join("");
+};
+document.getElementById("copy").onclick = function () {
+  var text = out.value;
+  if (!text) { say("Primero elige algunos emojis."); return; }
+  function fallback() {
+    out.focus(); out.select();
+    try { document.execCommand("copy"); say("¡Copiado! Pégalo en el chat de Meet."); }
+    catch (e) { say("No pude copiar solo. Selecciona el texto y pulsa Ctrl+C."); }
+  }
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(function () { say("¡Copiado! Pégalo en el chat de Meet."); }, fallback);
+  } else { fallback(); }
+};
+q.oninput = render;
+
+buildTabs(); render();
+</script>
+</body>
+</html>
